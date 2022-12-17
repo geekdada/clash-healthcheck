@@ -1,0 +1,25 @@
+{
+  "compilerOptions": {
+    "strict": true,
+    "noEmitOnError": true,
+    "noFallthroughCasesInSwitch": true,
+    "moduleResolution": "Node16",
+    "module": "Node16",
+    "target": "ES2020",
+    "esModuleInterop": true,
+    "allowJs": true,
+    "lib": ["ES2020"],
+    "resolveJsonModule": true,
+    "sourceMap": true,
+    "outDir": "./dist",
+    "typeRoots": ["./types", "./node_modules/@types"]
+  },
+  "include": ["./types", "src/**/*"],
+  "ts-node": {
+    "swc": true, // https://typestrong.org/ts-node/docs/swc/
+    "esm": true,
+    "transpileOnly": true,
+    "files": true,
+    "experimentalResolver": true,
+  }
+}
