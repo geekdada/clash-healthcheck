@@ -8,7 +8,8 @@
   "license": "MIT",
   "scripts": {
     "start": "ts-node src/index.ts",
-    "build": "tsc"
+    "build": "tsc",
+    "prepublishOnly": "yarn build"
   },
   "bin": {
     "clash-healthcheck": "bin/clash-healthcheck.js"
