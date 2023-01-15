@@ -18,4 +18,6 @@ export const THIRD_PARTY_PROXY_TYPES = [
 
 export const DELAY_TEST_TIMEOUT = 5000
 
-export const DELAY_TEST_URL = `https://cp.cloudflare.com/generate_204`
+export const DELAY_TEST_TRIES = 4
+
+export const DELAY_TEST_URL = `http://cp.cloudflare.com/generate_204`
