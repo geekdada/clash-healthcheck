@@ -1,7 +1,7 @@
-export const CONFIG_FILE = `config.yaml`
+export const CONFIG_FILE = 'config.yaml'
 
 export const CLASH_ROUTES = {
-  PROXIES: `proxies`,
+  PROXIES: 'proxies',
   DELAY: (name: string) => `proxies/${name}/delay`,
 } as const
 
@@ -14,6 +14,7 @@ export const THIRD_PARTY_PROXY_TYPES = [
   'Socks',
   'Http',
   'Snell',
+  'Hysteria2',
 ] as const
 
 export const DELAY_TEST_TIMEOUT = 5000
