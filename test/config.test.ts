@@ -21,23 +21,29 @@ const load = async (t: TestContext, clash: unknown) => {
 test('loads multiple instances', async (t) => {
   const { clash } = await load(t, [
     { ...instance, name: 'home' },
-    { ...instance, name: 'office', ssl: true },
+    { ...instance, name: 'office', ssl: true, concurrency: 2 },
   ])
 
   assert.deepEqual(clash, [
-    { ...instance, name: 'home', ssl: false },
-    { ...instance, name: 'office', ssl: true },
+    { ...instance, name: 'home', ssl: false, concurrency: 5 },
+    { ...instance, name: 'office', ssl: true, concurrency: 2 },
   ])
 })
 
 test('accepts a single instance object without a name', async (t) => {
   const { clash } = await load(t, instance)
 
-  assert.deepEqual(clash, [{ ...instance, name: '127.0.0.1:9090', ssl: false }])
+  assert.deepEqual(clash, [
+    { ...instance, name: '127.0.0.1:9090', ssl: false, concurrency: 5 },
+  ])
 })
 
 test('rejects duplicate instance names', async (t) => {
   await assert.rejects(load(t, [instance, instance]), /must be unique/)
+})
+
+test('rejects a concurrency below 1', async (t) => {
+  await assert.rejects(load(t, { ...instance, concurrency: 0 }))
 })
 
 test('rejects an empty instance list', async (t) => {

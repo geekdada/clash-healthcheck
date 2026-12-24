@@ -1,10 +1,12 @@
 import _ from 'lodash'
+import pLimit from 'p-limit'
 import type { ClashInstance, Config } from '../config.js'
 import { THIRD_PARTY_PROXY_TYPES } from '../constants.js'
 import { ClashClient } from '../http.js'
 import { InfluxClient } from '../influx.js'
 import { logger } from '../logger.js'
-import type { Group, Proxy } from '../types.js'
+import type { DelayStats, Group, Proxy } from '../types.js'
+import { getErrorMessage } from '../utils/error.js'
 import { testDelay } from '../utils/proxy.js'
 
 const getThirdPartyProxies = async (clashClient: ClashClient) => {
@@ -18,6 +20,25 @@ const getThirdPartyProxies = async (clashClient: ClashClient) => {
     .value()
 }
 
+const logDelay = (
+  label: string,
+  { min, max, avg, loss }: DelayStats,
+  errors: string[]
+) => {
+  const reasons = errors.join('; ')
+
+  if (loss === 1) {
+    logger.error(`Delay test failed for ${label}: ${reasons}`)
+    return
+  }
+
+  logger.info(`Delay for ${label}: min ${min}ms, max ${max}ms, avg ${avg}ms`)
+
+  if (loss > 0) {
+    logger.warn(`Lost ${loss * 100}% of tries for ${label}: ${reasons}`)
+  }
+}
+
 const testProxy = async (
   instanceName: string,
   proxy: Proxy | Group,
@@ -29,18 +50,10 @@ const testProxy = async (
 
   logger.info(`Testing delay for ${label}...`)
 
-  try {
-    const { min, max, avg } = await testDelay(clashClient, proxy.name)
+  const { stats, errors } = await testDelay(clashClient, proxy.name)
 
-    logger.info(`Delay for ${label}: min ${min}ms, max ${max}ms, avg ${avg}ms`)
-
-    await influxClient.recordDelay(target, { min, max, avg })
-  } catch (error) {
-    if (error instanceof Error) {
-      logger.error(`Delay test failed for ${label}: ${error.message}`)
-      await influxClient.recordDelay(target, { min: 0, max: 0, avg: 0 })
-    }
-  }
+  logDelay(label, stats, errors)
+  await influxClient.recordDelay(target, stats)
 }
 
 const testInstance = async (
@@ -52,9 +65,13 @@ const testInstance = async (
 
   logger.info(`[${instance.name}] Testing ${proxies.length} proxies...`)
 
-  for (const proxy of proxies) {
-    await testProxy(instance.name, proxy, clashClient, influxClient)
-  }
+  const limit = pLimit(instance.concurrency)
+
+  await Promise.all(
+    proxies.map((proxy) =>
+      limit(() => testProxy(instance.name, proxy, clashClient, influxClient))
+    )
+  )
 }
 
 export default async function ({ config }: { config: Config; cwd: string }) {
@@ -66,9 +83,9 @@ export default async function ({ config }: { config: Config; cwd: string }) {
       try {
         await testInstance(instance, influxClient)
       } catch (error) {
-        const reason = error instanceof Error ? error.message : String(error)
-
-        logger.error(`[${instance.name}] Instance test failed: ${reason}`)
+        logger.error(
+          `[${instance.name}] Instance test failed: ${getErrorMessage(error)}`
+        )
         failedInstances.push(instance.name)
       }
     })

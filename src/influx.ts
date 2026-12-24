@@ -1,5 +1,6 @@
 import { InfluxDB, Point, WriteApi } from '@influxdata/influxdb-client'
 import { Config } from './config.js'
+import type { DelayStats } from './types.js'
 
 export class InfluxClient {
   #client: InfluxDB
@@ -23,11 +24,7 @@ export class InfluxClient {
       name: string
       type: string
     },
-    delay: {
-      min: number
-      max: number
-      avg: number
-    }
+    delay: DelayStats
   ) {
     const point = new Point('delay')
       .tag('instance', proxy.instance)
@@ -35,6 +32,7 @@ export class InfluxClient {
       .floatField('min', delay.min)
       .floatField('max', delay.max)
       .floatField('avg', delay.avg)
+      .floatField('loss', delay.loss)
 
     this.#writeApi.writePoint(point)
   }

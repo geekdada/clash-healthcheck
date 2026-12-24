@@ -6,18 +6,19 @@ import {
   CLASH_ROUTES,
   DELAY_TEST_TIMEOUT,
   DELAY_TEST_URL,
+  REQUEST_TIMEOUT,
 } from './constants.js'
 import { DelayResponse, ProxiesResponse } from './types.js'
-
-const liveOption = {
-  keepAlive: true,
-  maxSockets: 10,
-}
 
 export class ClashClient {
   #client: Got
 
   constructor(clashConfig: ClashInstance) {
+    const agentOptions = {
+      keepAlive: true,
+      maxSockets: clashConfig.concurrency,
+    }
+
     this.#client = got.extend({
       prefixUrl: `${clashConfig.ssl ? 'https' : 'http'}://${clashConfig.host}:${
         clashConfig.port
@@ -27,11 +28,14 @@ export class ClashClient {
         Authorization: `Bearer ${clashConfig.secret}`,
       },
       agent: {
-        http: new HttpAgent(liveOption),
-        https: new HttpsAgent(liveOption),
+        http: new HttpAgent(agentOptions),
+        https: new HttpsAgent(agentOptions),
       },
       retry: {
         limit: 0,
+      },
+      timeout: {
+        request: REQUEST_TIMEOUT,
       },
     })
   }

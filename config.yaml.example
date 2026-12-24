@@ -5,6 +5,9 @@ clash:
     host: 192.168.1.1
     port: 9090
     secret: your-clash-secret
+    # Number of proxies tested at the same time. Defaults to 5.
+    # High values can saturate the network and inflate the measured delay.
+    concurrency: 5
   - name: office
     host: clash.example.com
     port: 443

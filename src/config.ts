@@ -3,7 +3,7 @@ import { join } from 'node:path'
 import yaml from 'yaml'
 import zod from 'zod'
 
-import { CONFIG_FILE } from './constants.js'
+import { CONFIG_FILE, DEFAULT_CONCURRENCY } from './constants.js'
 
 const ClashInstance = zod
   .object({
@@ -12,6 +12,12 @@ const ClashInstance = zod
     port: zod.number(),
     secret: zod.string(),
     ssl: zod.boolean().optional().default(false),
+    concurrency: zod
+      .number()
+      .int()
+      .min(1)
+      .optional()
+      .default(DEFAULT_CONCURRENCY),
   })
   .transform((instance) => ({
     ...instance,

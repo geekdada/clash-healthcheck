@@ -20,3 +20,11 @@ export interface ProxiesResponse {
 export interface DelayResponse {
   delay: number
 }
+
+export interface DelayStats {
+  min: number
+  max: number
+  avg: number
+  /** Share of failed tries, from 0 to 1 */
+  loss: number
+}

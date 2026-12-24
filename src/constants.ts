@@ -19,7 +19,14 @@ export const THIRD_PARTY_PROXY_TYPES = [
 
 export const DELAY_TEST_TIMEOUT = 5000
 
+// Leaves Clash enough time to report its own timeout first.
+export const REQUEST_TIMEOUT = DELAY_TEST_TIMEOUT + 2000
+
 export const DELAY_TEST_TRIES = 4
+
+export const DELAY_TEST_INTERVAL = 500
+
+export const DEFAULT_CONCURRENCY = 5
 
 export const DELAY_TEST_URL =
   'http://connectivitycheck.gstatic.com/generate_204'

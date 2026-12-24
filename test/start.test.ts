@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { createServer, type RequestListener } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { test, type TestContext } from 'node:test'
+import { setTimeout } from 'node:timers/promises'
 
 import start from '../src/commands/start.js'
 
@@ -61,6 +62,7 @@ const clashInstance = (name: string, port: number) => ({
   port,
   secret: 's',
   ssl: false,
+  concurrency: 2,
 })
 
 test('records every instance with the proxy type in the name', async (t) => {
@@ -77,9 +79,9 @@ test('records every instance with the proxy type in the name', async (t) => {
   })
 
   assert.deepEqual(lines.sort(), [
-    'delay,instance=home,proxy=HK/01\\ -\\ Trojan avg=10,max=10,min=10',
-    'delay,instance=office,proxy=HK/01\\ -\\ Vmess avg=20,max=20,min=20',
-    'delay,instance=office,proxy=bad\\ -\\ Snell avg=0,max=0,min=0',
+    'delay,instance=home,proxy=HK/01\\ -\\ Trojan avg=10,loss=0,max=10,min=10',
+    'delay,instance=office,proxy=HK/01\\ -\\ Vmess avg=20,loss=0,max=20,min=20',
+    'delay,instance=office,proxy=bad\\ -\\ Snell avg=0,loss=1,max=0,min=0',
   ])
 })
 
@@ -106,6 +108,36 @@ test('keeps results of healthy instances when another one fails', async (t) => {
   )
 
   assert.deepEqual(lines, [
-    'delay,instance=healthy,proxy=HK\\ -\\ Trojan avg=10,max=10,min=10',
+    'delay,instance=healthy,proxy=HK\\ -\\ Trojan avg=10,loss=0,max=10,min=10',
   ])
+})
+
+test('tests proxies in parallel up to the concurrency limit', async (t) => {
+  const { influx, lines } = await listenInflux(t)
+  const names = ['a', 'b', 'c', 'd']
+  const active = new Set<string>()
+  let peak = 0
+  const port = await listen(t, async (request, response) => {
+    if (request.url === '/proxies') {
+      const entries = names.map((name) => [name, { name, type: 'Trojan' }])
+      response.end(JSON.stringify({ proxies: Object.fromEntries(entries) }))
+      return
+    }
+
+    const name = request.url?.split('/')[2] ?? ''
+    assert.ok(!active.has(name), 'tries of one proxy must not overlap')
+    active.add(name)
+    peak = Math.max(peak, active.size)
+    await setTimeout(50)
+    active.delete(name)
+    response.end(JSON.stringify({ delay: 10 }))
+  })
+
+  await start({
+    config: { clash: [clashInstance('home', port)], influx },
+    cwd: '',
+  })
+
+  assert.equal(peak, 2)
+  assert.equal(lines.length, names.length)
 })
