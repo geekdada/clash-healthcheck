@@ -1,7 +1,7 @@
 import got, { Got } from 'got'
 import HttpAgent, { HttpsAgent } from 'agentkeepalive'
 
-import { Config } from './config.js'
+import { ClashInstance } from './config.js'
 import {
   CLASH_ROUTES,
   DELAY_TEST_TIMEOUT,
@@ -17,7 +17,7 @@ const liveOption = {
 export class ClashClient {
   #client: Got
 
-  constructor(clashConfig: Config['clash']) {
+  constructor(clashConfig: ClashInstance) {
     this.#client = got.extend({
       prefixUrl: `${clashConfig.ssl ? 'https' : 'http'}://${clashConfig.host}:${
         clashConfig.port
@@ -51,7 +51,7 @@ export class ClashClient {
       .json<DelayResponse>()
   }
 
-  static createClient(clashConfig: Config['clash']) {
+  static createClient(clashConfig: ClashInstance) {
     return new ClashClient(clashConfig)
   }
 }

@@ -18,7 +18,11 @@ export class InfluxClient {
   }
 
   public async recordDelay(
-    proxyName: string,
+    proxy: {
+      instance: string
+      name: string
+      type: string
+    },
     delay: {
       min: number
       max: number
@@ -26,7 +30,8 @@ export class InfluxClient {
     }
   ) {
     const point = new Point('delay')
-      .tag('proxy', proxyName)
+      .tag('instance', proxy.instance)
+      .tag('proxy', `${proxy.name} - ${proxy.type}`)
       .floatField('min', delay.min)
       .floatField('max', delay.max)
       .floatField('avg', delay.avg)

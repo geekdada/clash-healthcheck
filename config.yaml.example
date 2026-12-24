@@ -1,0 +1,18 @@
+clash:
+  # `name` must be unique. It is written to InfluxDB as the `instance` tag
+  # and defaults to `host:port`.
+  - name: home
+    host: 192.168.1.1
+    port: 9090
+    secret: your-clash-secret
+  - name: office
+    host: clash.example.com
+    port: 443
+    secret: your-clash-secret
+    ssl: true
+
+influx:
+  url: http://127.0.0.1:8086
+  org: your-org
+  token: your-influx-token
+  bucket: your-bucket
