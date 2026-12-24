@@ -15,6 +15,7 @@ export const THIRD_PARTY_PROXY_TYPES = [
   'Http',
   'Snell',
   'Hysteria2',
+  'AnyTLS',
 ] as const
 
 export const DELAY_TEST_TIMEOUT = 5000

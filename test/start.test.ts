@@ -67,7 +67,11 @@ const clashInstance = (name: string, port: number) => ({
 
 test('records every instance with the proxy type in the name', async (t) => {
   const { influx, lines } = await listenInflux(t)
-  const home = await listenClash(t, { 'HK/01': 'Trojan', DIRECT: 'Direct' }, 10)
+  const home = await listenClash(
+    t,
+    { 'HK/01': 'Trojan', JP: 'AnyTLS', DIRECT: 'Direct' },
+    10
+  )
   const office = await listenClash(t, { 'HK/01': 'Vmess', bad: 'Snell' }, 20)
 
   await start({
@@ -80,6 +84,7 @@ test('records every instance with the proxy type in the name', async (t) => {
 
   assert.deepEqual(lines.sort(), [
     'delay,instance=home,proxy=HK/01\\ -\\ Trojan avg=10,loss=0,max=10,min=10',
+    'delay,instance=home,proxy=JP\\ -\\ AnyTLS avg=10,loss=0,max=10,min=10',
     'delay,instance=office,proxy=HK/01\\ -\\ Vmess avg=20,loss=0,max=20,min=20',
     'delay,instance=office,proxy=bad\\ -\\ Snell avg=0,loss=1,max=0,min=0',
   ])
