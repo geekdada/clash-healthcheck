@@ -2,7 +2,7 @@ export const CONFIG_FILE = 'config.yaml'
 
 export const CLASH_ROUTES = {
   PROXIES: 'proxies',
-  DELAY: (name: string) => `proxies/${name}/delay`,
+  DELAY: (name: string) => `proxies/${encodeURIComponent(name)}/delay`,
 } as const
 
 export const BUILT_IN_PROXY_TYPES = ['Selector', 'URLTest', 'Fallback'] as const
