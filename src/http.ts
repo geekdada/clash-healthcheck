@@ -42,8 +42,7 @@ export class ClashClient {
 
   public async getDelay(proxyName: string): Promise<DelayResponse> {
     return this.#client
-      .get({
-        url: CLASH_ROUTES.DELAY(proxyName),
+      .get(CLASH_ROUTES.DELAY(proxyName), {
         searchParams: {
           timeout: DELAY_TEST_TIMEOUT,
           url: DELAY_TEST_URL,

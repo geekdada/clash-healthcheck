@@ -11,15 +11,10 @@
     "lib": ["ES2020"],
     "resolveJsonModule": true,
     "sourceMap": true,
+    "rootDir": "./src",
     "outDir": "./dist",
+    "types": ["node"],
     "typeRoots": ["./types", "./node_modules/@types"]
   },
-  "include": ["./types", "src/**/*"],
-  "ts-node": {
-    "swc": true, // https://typestrong.org/ts-node/docs/swc/
-    "esm": true,
-    "transpileOnly": true,
-    "files": true,
-    "experimentalResolver": true,
-  }
+  "include": ["./types", "src/**/*"]
 }

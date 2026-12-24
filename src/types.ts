@@ -2,13 +2,13 @@ import { BUILT_IN_PROXY_TYPES, THIRD_PARTY_PROXY_TYPES } from './constants.js'
 
 export interface Proxy {
   name: string
-  type: typeof THIRD_PARTY_PROXY_TYPES[number] | 'Direct' | 'Reject'
+  type: (typeof THIRD_PARTY_PROXY_TYPES)[number] | 'Direct' | 'Reject'
   udp: boolean
 }
 
 export interface Group {
   name: string
-  type: typeof BUILT_IN_PROXY_TYPES[number]
+  type: (typeof BUILT_IN_PROXY_TYPES)[number]
   now: string
   all: string[]
 }
